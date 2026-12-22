@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
@@ -19,11 +20,28 @@ public class Main {
                 "Tigris"
         ));
 
-        for (Question q : quiz) {
+        ScoreCalculator calculator = new ScoreCalculator();
+        QuizEngine engine = new QuizEngine(quiz, calculator);
+
+        Scanner scanner = new Scanner(System.in);
+        long startTime = System.currentTimeMillis();
+
+        int questionNumber = 1;
+        while (engine.hasNext()) {
+            Question q = engine.nextQuestion();
+            System.out.println("\n--- Question " + (questionNumber++) + " ---");
             System.out.println(q);
+            System.out.print("Your answer: ");
+
+            String answer = scanner.nextLine();
+            boolean isCorrect = engine.submitAnswer(q, answer);
+            System.out.println(isCorrect ? "Correct!" : "Wrong!");
         }
-        System.out.println("MCQ (B): " + quiz.get(0).isCorrect("b"));
-        System.out.println("TF (true): " + quiz.get(1).isCorrect("TRUE"));
-        System.out.println("Short (  tigris  ): " + quiz.get(2).isCorrect("  tigris  "));
+
+        QuizResult result = engine.finish(startTime);
+        System.out.println("\n=== Summary ===");
+        System.out.println(calculator.formatSummary(result));
+
+        scanner.close();
     }
 }
